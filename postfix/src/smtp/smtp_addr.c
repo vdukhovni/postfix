@@ -348,6 +348,7 @@ static DNS_RR *smtp_addr_list(DNS_RR *mx_names, DSN_BUF *why)
 				  rr->pref, rr->port, why);
 	if (addr_list && DNS_RR_IS_TRUNCATED(addr_list))
 	    break;
+	/* 202611 coredump.ws + Claude Opus 5.5: address lookup time limit. */
 	if (var_dns_rr_list_limit > 0 
 	    && (elapsed = time((time_t *) 0) - start) > var_dns_rr_list_limit) {
 	    msg_info("%s: skipping further MX address lookup after %d seconds",

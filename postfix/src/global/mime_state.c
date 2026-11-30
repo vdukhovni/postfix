@@ -313,6 +313,7 @@ struct MIME_STATE {
     VSTRING *output_buffer;		/* headers, quoted-printable body */
     int     prev_rec_type;		/* previous input record type */
     int     nesting_level;		/* safety */
+    int     in_boundary;		/* after /^--/ */
     MIME_STACK *stack;			/* for composite types */
     HEADER_TOKEN token[MIME_MAX_TOKEN];	/* header token array */
     VSTRING *token_buffer;		/* header parser scratch buffer */
@@ -474,8 +475,7 @@ static void mime_state_push(MIME_STATE *state, int def_ctype, int def_stype,
     stack = (MIME_STACK *) mymalloc(sizeof(*stack));
     stack->def_ctype = def_ctype;
     stack->def_stype = def_stype;
-    if ((stack->bound_len = strlen(boundary)) > var_mime_bound_len)
-	stack->bound_len = var_mime_bound_len;
+    stack->bound_len = strlen(boundary);
     stack->boundary = mystrndup(boundary, stack->bound_len);
     stack->next = state->stack;
     state->stack = stack;
@@ -524,6 +524,7 @@ MIME_STATE *mime_state_alloc(int flags,
     state->stack = 0;
     state->token_buffer = vstring_alloc(1);
     state->nesting_level = -1;			/* BC Fix 20170512 */
+    state->in_boundary = 0;
 
     /* Static members. */
     state->static_flags = flags;
@@ -1086,6 +1087,31 @@ int     mime_state_update(MIME_STATE *state, int rec_type,
 	 * Don't look for boundary strings at the start of a continued record.
 	 * 
 	 * Don't assume that the input is null terminated.
+	 * 
+	 * 202611 coredump.ws + Claude Opus 5.5: The Postfix MIME parser's
+	 * "--boundary" line matcher only inspected the first
+	 * line_length_limit (default: 2048) bytes of an overlong line. It
+	 * failed to match the full boundary, treating both the entire
+	 * boundary line and any subsequent MIME headers as body text. Fix by
+	 * researcher and Wietse.
+	 * 
+	 * 202611 coredump.ws + Claude Opus 5.5: Some MUAs support an empty MIME
+	 * boundary string (and spam filters often flag such messages as
+	 * suspicious). Fix by researcher: replace one ">" instance with
+	 * ">=". This allows Postfix to apply header_checks and Milter checks
+	 * to content-type headers that would otherwise be "missed". Opus
+	 * 5.5. Obviously, this is prone to mis-parsing when body text
+	 * contains a line that consists solely of "--" or "----".
+	 * 
+	 * Not fixed: After a Postfix SMTP client wraps an overlong MIME
+	 * "--boundary" line across multiple lines to respect the 998-byte
+	 * SMTP line length limit, every MIME parser in the message delivery
+	 * path will process the second etc. boundary fragments and
+	 * subsequent MIME headers as body text.
+	 * 
+	 * Not fixed: Huge MIME boundary strings can still appear in Postfix
+	 * sendmail command-line submissions, in SMTP from rogue clients,
+	 * qmail, gmail or other implementations.
 	 */
     case MIME_STATE_BODY:
 	if (input_is_text) {
@@ -1100,7 +1126,24 @@ int     mime_state_update(MIME_STATE *state, int rec_type,
 		    }
 	    }
 	    if (state->stack && state->prev_rec_type != REC_TYPE_CONT
-		&& len > 2 && text[0] == '-' && text[1] == '-') {
+		&& len >= 2 && text[0] == '-' && text[1] == '-') {
+		if (state->in_boundary)
+		    msg_panic("%s: already in boundary", __func__);
+		VSTRING_RESET(state->output_buffer);
+		state->in_boundary = 1;
+	    }
+	    if (state->in_boundary) {
+		if (LEN(state->output_buffer) < var_header_limit) {
+		    vstring_strcat(state->output_buffer, text);
+		} else {
+		    if (state->static_flags & MIME_OPT_REPORT_TRUNC_HEADER)
+			REPORT_ERROR_BUF(state, MIME_ERR_TRUNC_HEADER,
+					 state->output_buffer);
+		}
+		if (rec_type != REC_TYPE_NORM)
+		    SAVE_PREV_REC_TYPE_AND_RETURN_ERR_FLAGS(state, rec_type);
+		text = STR(state->output_buffer);
+		len = VSTRING_LEN(state->output_buffer);
 		for (sp = state->stack; sp != 0; sp = sp->next) {
 		    if (len >= 2 + sp->bound_len &&
 		      strncmp(text + 2, sp->boundary, sp->bound_len) == 0) {
@@ -1120,10 +1163,20 @@ int     mime_state_update(MIME_STATE *state, int rec_type,
 			break;
 		    }
 		}
+
+		/* Don't downgrade (would clobber state->output_buffer). */
+		while (len > var_line_limit) {
+		    BODY_OUT(state, REC_TYPE_CONT, text, var_line_limit);
+		    text += var_line_limit;
+		    len -= var_line_limit;
+		}
+		BODY_OUT(state, REC_TYPE_NORM, text, len);
+		VSTRING_RESET(state->output_buffer);
+		state->in_boundary = 0;
 	    }
 	    /* Put last for consistency with header output routine. */
-	    if ((state->static_flags & MIME_OPT_DOWNGRADE)
-		&& state->curr_domain != MIME_ENC_7BIT)
+	    else if ((state->static_flags & MIME_OPT_DOWNGRADE)
+		     && state->curr_domain != MIME_ENC_7BIT)
 		mime_state_downgrade(state, rec_type, text, len);
 	    else
 		BODY_OUT(state, rec_type, text, len);
@@ -1257,6 +1310,7 @@ static void err_print(void *unused_context, int err_flag,
 	     len < 100 ? (int) len : 100, text);
 }
 
+int     var_line_limit = REC_LEN;
 int     var_header_limit = 2000;
 int     var_mime_maxdepth = 20;
 int     var_mime_bound_len = 2000;

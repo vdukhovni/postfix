@@ -1,0 +1,19 @@
+mime_state: header_token: multipart / mumble
+mime_state: header_token: boundary = 
+mime_state: PUSH boundary 
+MAIN 0	|content-type: multipart/mumble; boundary = "" mumble
+HEADER END
+BODY N 0	|
+BODY N 1	|prolog
+BODY N 8	|
+BODY N 9	|--
+mime_state: header_token: text / plain
+MULT 0	|content-type: text/plain; mumble
+BODY N 0	|
+BODY N 1	|blah
+BODY N 6	|
+mime_state: POP boundary 
+BODY N 0	|----
+BODY N 5	|
+BODY N 6	|epilog
+BODY END

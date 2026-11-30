@@ -1,0 +1,29 @@
+MAIN 0	|From: sender@example.org
+MAIN 18	|MIME-Version: 1.0
+mime_state: header_token: multipart / mixed
+mime_state: header_token: boundary = A1022aaaaa
+mime_state: PUSH boundary A1022aaaaa
+MAIN 71	|Content-Type: multipart/mixed; boundary="A1022aaaaa"
+HEADER END
+BODY N 0	|
+BODY N 1	|--A1022aaaaa
+mime_state: header_token: text / plain
+MULT 0	|Content-Type: text/plain
+BODY N 0	|
+BODY N 1	|part one
+BODY N 10	|--A1022aaaaa
+mime_state: header_token: multipart / alternative
+mime_state: header_token: boundary = B1500bbbbb
+mime_state: PUSH boundary B1500bbbbb
+MULT 0	|Content-Type: multipart/alternative; boundary="B1500bbbbb"
+BODY N 0	|
+BODY N 1	|--B1500bbbbb
+mime_state: header_token: text / html
+MULT 0	|Content-Type: text/html
+BODY N 0	|
+BODY N 1	|<p>part two</p>
+mime_state: POP boundary B1500bbbbb
+BODY N 0	|--B1500bbbbb--
+mime_state: POP boundary A1022aaaaa
+BODY N 0	|--A1022aaaaa--
+BODY END

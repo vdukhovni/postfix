@@ -443,7 +443,8 @@ tests: update tok822_test mime_tests strip_addr_test tok822_limit_test \
 nbdb_tests: test_nbdb_util test_nbdb_redirect test_nbdb_surrogate
 
 mime_tests: mime_test mime_nest mime_8bit mime_dom mime_trunc mime_cvt \
-	mime_cvt2 mime_cvt3 mime_garb1 mime_garb2 mime_garb3 mime_garb4
+	mime_cvt2 mime_cvt3 mime_garb1 mime_garb2 mime_garb3 mime_garb4 \
+	mime_bnd_short mime_bnd_long mime_bnd_null
 
 header_body_checks_tests: header_body_checks_null_test \
 	header_body_checks_warn_test header_body_checks_prepend_test \
@@ -516,6 +517,21 @@ mime_garb4: mime_state mime_garb4.in mime_garb4.ref
 	$(SHLIB_ENV) $(VALGRIND) ./mime_state <mime_garb4.in >mime_cvt.tmp
 	diff  mime_garb4.ref mime_cvt.tmp
 	rm -f mime_cvt.tmp
+
+mime_bnd_long: mime_state mime_bnd_long.in mime_bnd_long.ref
+	$(SHLIB_ENV) $(VALGRIND) ./mime_state <mime_bnd_long.in >mime_bnd_long.tmp
+	diff  mime_bnd_long.ref mime_bnd_long.tmp
+	rm -f mime_bnd_long.tmp
+
+mime_bnd_short: mime_state mime_bnd_short.in mime_bnd_short.ref
+	$(SHLIB_ENV) $(VALGRIND) ./mime_state <mime_bnd_short.in >mime_bnd_short.tmp
+	diff  mime_bnd_short.ref mime_bnd_short.tmp
+	rm -f mime_bnd_short.tmp
+
+mime_bnd_null: mime_state mime_bnd_null.in mime_bnd_null.ref
+	$(SHLIB_ENV) $(VALGRIND) ./mime_state <mime_bnd_null.in >mime_bnd_null.tmp
+	diff  mime_bnd_null.ref mime_bnd_null.tmp
+	rm -f mime_bnd_null.tmp
 
 tok822_limit_test: tok822_parse tok822_limit.in tok822_limit.ref
 	$(SHLIB_ENV) $(VALGRIND) ./tok822_parse <tok822_limit.in >tok822_limit.tmp

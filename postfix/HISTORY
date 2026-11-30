@@ -31986,7 +31986,7 @@ Apologies for any names omitted.
 	was lost while a "replace body" request was in progress,
 	the Postfix cleanup daemon committed a queue file with
 	pre-replacement body content. Reported by OpenAI Security.
-	Fix by Wietse (don't accept). File: milter8.c.
+	Fix by Wietse (defer, don't accept). File: milter8.c.
 
 20260901
 
@@ -32259,7 +32259,7 @@ Apologies for any names omitted.
 20261030
 
 	Bugfix (defect introduced: Postfix 1.0 and various later):
-	a nested "MAIL FROM" command could reset ESMTP parameters
+	A nested "MAIL FROM" command could reset ESMTP parameters
 	for the still active "MAIL FROM" transaction, and ESMTP
 	parameters specified in a rejected "MAIL FROM" command could
 	leak into the next "MAIL FROM" transaction. Fixed by resetting
@@ -32269,12 +32269,13 @@ Apologies for any names omitted.
 	Opus 5.5. File: smtpd.c.
 
 	Bugfix (defect introduced: Postfix 3.11, date: 20251104):
-	With Milter support enabled, the "non_empty_end_of_header_action
-	= add_header" setting wrote the "MIME-Error:" header AFTER
-	the dummy "header append" PTR record. This caused the Milter
-	client to treat this header as body content instead of
-	header content. Problem and fix by coredump.ws, assisted
-	by Claude Opus 5.5. File: cleanup_message.c.
+	With Milter support enabled, and "non_empty_end_of_header_action
+	= add_header" (not the default), Postfix wrote the "MIME-Error:"
+	header AFTER a dummy "header append" PTR record. This caused
+	Postfix's Milter client to treat that header as body content
+	instead of header content instead of header content. Problem
+	and fix by coredump.ws, assisted by Claude Opus 5.5. File:
+	cleanup_message.c.
 
 20261101
 
@@ -32286,21 +32287,23 @@ Apologies for any names omitted.
 	breaking existing configurations, Postfix will treat ">=
 	protocol-name" as ">=protocol-name, and "<= protocol-name"
 	as "<=protocol-name". Problem reported by coredump.ws,
-	assisted by Claude Opus 5.5. Fix by Wietse. File: tls_misc.c.
+	assisted by Claude Opus 5.5. Fix by Wietse and Viktor. File:
+	tls_misc.c.
 
 	Bugfix (defect introduced: Postfix alpha, date: 19980804):
-	null pointer read error in "sendmail -bs" stand-alone mode
-	when a large MAIL FROM SIZE parameter was specified. Problem
-	report and fix by coredump.ws assisted by Claude Opus 5.5.
-	File: smtpd.c.
+	Null pointer read error in "sendmail -bs" (stand-alone SMTP
+	server mode)  while rejecting a large SIZE parameter value
+	in a MAIL FROM command. Problem report and fix by coredump.ws
+	assisted by Claude Opus 5.5. File: smtpd.c.
 
 20261105
 
-	Whitespace in an envelope address domain portion caused
-	corruption of the mailbox From_ line that separates messages.
-	Problem reported by coredump.ws with assistance from Claude
-	Code. Fix by Wietse: replace the domain portion with
-	"domain.invalid". File: global/mailbox.c. File: mailbox.c.
+	Bugfix (defect introduced: before Postfix alpha, date:
+	19970514): Whitespace in an envelope address domain portion
+	caused corruption of the From_ line that separates messages
+	in a mailbox file. Problem reported by coredump.ws with
+	assistance from Claude Code. Fix by Wietse: replace the
+	domain portion with "domain.invalid". File: mail_copy.c.
 
 20261106
 
@@ -32323,12 +32326,12 @@ Apologies for any names omitted.
 	msg_syslog.c.
 
 	Bugfix (defect introduced: Postfix 2.5, date: 20071123):
-	when negotiating a new Milter connection, and the Milter
-	sent a list with macro names, the Postfix side replaced a
-	list received earlier from the same Milter, without freeing
-	the existing list, resulting in a small memory leak. If the
-	Milter did not send a per-milter macro name list over a new
-	connection, the Postfix side reused the stale one that was
+	When Postfix negotiated a new non_smtpd_milters connection
+	and the Milter sent a list of macro names, Postfix replaced
+	a previously received list from that Milter without freeing
+	the old list's memory, resulting in a small memory leak.
+	If the Milter did not send a per-milter macro name list
+	over a new connection, Postfix reused the list that was
 	received over an earlier connection with that same Milter.
 	Report and fix by coredump.ws assisted by Claude Opus 5.5.
 	File: milter8.c.
@@ -32351,15 +32354,17 @@ Apologies for any names omitted.
 	condition. This bug is unlikely in practice, because the
 	Postfix SMTP server accepts non-UTF8 content in the ORCPT
 	parameter of an RCPT TO command only with "smtputf8_enable
-	= no" (not a default setting).  Reported by coredump.ws,
+	= no" (not a default setting). Reported by coredump.ws,
 	found with fuzzing. File: uxtext.c.
 
-	Robustness: a hostile DNS operator could force a Postfix
-	SMTP client to make IP address queries for up to 100 MX
-	hosts, and force each address lookup request to time out.
-	Problem reported by coredump.ws assisted by pf-outbound.
-	Fix by Wietse: stop making queries after their combined
-	elapsed time exceeds a limit (100s). File: smtp_addr.c.
+	Robustness (defect introduced: before Postfix alpha, date:
+	19970427): a hostile DNS operator could return a large
+	number of MX hostnames to the Postfix SMTP client, and
+	deliberately let each SMTP server IP address lookup request
+	time out. Problem reported by coredump.ws assisted by
+	pf-outbound. Fix by Wietse: stop making queries after their
+	combined elapsed time exceeds a limit (100s). File:
+	smtp_addr.c.
 
 	Documentation: solutions and workarounds for missing SMTPUTF8
 	support in Dovecot. File: SMTPUTF8_README.html.
@@ -32389,15 +32394,65 @@ Apologies for any names omitted.
 	Followup: improved 20261115 Postfix SMTP client fix. Fix
 	by macintog. File: smtp_chat.c.
 
+20261117
+
 	Bugfix (defect introduced: Postfix beta, date: 19981104):
 	a compromised mailing list manager could replace a local(8)
-	:include: file with a hardlink or symlink to a protected
+	:include: file with a hardlink or symlink to a restricted
 	file (not world readable), and reveal its content in bounce
 	messages. Anton Klingspor assisted with AI. File:
 	local/include.c.
 
 	Code health: replaced some fragile macros ``{ ... }'' with
 	the more robust form ``do { ... } while (0)''. File: local.h.
+
+20161118
+
+	Followup: improved the 20261117 Postfix local(8) fix with
+	a better error message and comments. File: local/include.c.
+
+20261119
+
+	Workaround for UBSan pointer computation error. Suggested by
+	coredump.ws. File: sys_exits.c.
+
+20261123
+
+	Documentation: update attributions in change log and code.
+
+20261128
+
+	"Improvements" when handling MIME --boundary" lines that
+	violate RFC 2046, RFC 5322, or both. The purpose is to apply
+	header_checks and Milter checks to MIME headers that follow
+	a non-conforming boundary line. None of this is expected
+	to break backwards compatibility.
+
+	The Postfix MIME parser's "--boundary" line matcher only inspected
+	the first line_length_limit (default: 2048) bytes of an overlong
+	line. It failed to match the full boundary, treating both
+	the entire boundary line and any subsequent MIME headers as body
+	text. Reported by coredump.ws, assisted by Claude Opus 5.5. Fix
+	by researcher and Wietse. File: mime_state.c and tests.
+
+	Some MUAs support an empty MIME boundary string (and spam
+	filters often flag such messages as suspicious). The Postfix
+	MIME parser now supports empty boundaries and inspects MIME
+	headers that would otherwise be "missed". Suggested by
+	coredump.ws, assisted by Claude Opus 5.5. Obviously, this
+	is prone to mis-parsing when body text contains a line that
+	consists solely of "--" or "----". File: mime_state.c and
+	tests.
+
+	Not fixed: after a Postfix SMTP client wraps an overlong
+	MIME "--boundary" line across multiple lines to respect the
+	998-byte SMTP line length limit, every MIME parser in the
+	message delivery path will process the second etc. boundary
+	fragments and subsequent MIME headers as body text.
+
+	Not fixed: Huge MIME boundary strings can still appear in
+	Postfix sendmail command-line submissions, in SMTP from
+	rogue clients, qmail, gmail or other implementations.
 
 TODO
 

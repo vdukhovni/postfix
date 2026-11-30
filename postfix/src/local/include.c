@@ -163,7 +163,7 @@ int     deliver_include(LOCAL_STATE state, USER_ATTR usr_attr, char *path)
      * of the parent directory owner if that is a non-root user, else (2) use
      * the rights of the include file owner. Branch (1) defends against an
      * attack reported by Anton Klingspor where a compromised mailing list
-     * owner could replace an include file with a hardlink or symlink to a
+     * manager could replace an include file with a hardlink or symlink to a
      * protected file, and reveal its content in bounce messages.
      * 
      * When an include file is listed in a user-owned alias or .forward file,
@@ -241,8 +241,10 @@ int     deliver_include(LOCAL_STATE state, USER_ATTR usr_attr, char *path)
 	msg_info("%s: open_as(path=%s, uid=%lu, gid=%lu)", __func__, path,
 		 (unsigned long) usr_attr.uid, (unsigned long) usr_attr.gid);
     if ((fp = FOPEN_AS(path, usr_attr.uid, usr_attr.gid)) == 0) {
-	msg_warn("cannot open include file %s: %m", path);
-	dsb_simple(state.msg_attr.why, "5.3.5",
+	msg_warn("cannot open :include: file %s as uid=%lu gid=%lu: %m", path,
+		 (unsigned long) usr_attr.uid, (unsigned long) usr_attr.gid);
+	/* 4.x.x Because this may be triggered by new Klingspor defense. */
+	dsb_simple(state.msg_attr.why, "4.3.5",
 		   "mail system configuration error");
 	status = bounce_append(BOUNCE_FLAGS(state.request),
 			       BOUNCE_ATTR(state.msg_attr));

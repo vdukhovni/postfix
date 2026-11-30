@@ -127,7 +127,8 @@ const SYS_EXITS_DETAIL *sys_exits_detail(int code)
     if (!SYS_EXITS_CODE(code)) {
 	return (sys_exits_fake(code));
     } else {
-	return (sys_exits_table + code - EX__BASE);
+	/* 202611 coredump: UBSan workaround. */
+	return (sys_exits_table + (code - EX__BASE));
     }
 }
 

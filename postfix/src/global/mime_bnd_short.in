@@ -1,0 +1,17 @@
+From: sender@example.org
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="A1022aaaaa"
+
+--A1022aaaaa
+Content-Type: text/plain
+
+part one
+--A1022aaaaa
+Content-Type: multipart/alternative; boundary="B1500bbbbb"
+
+--B1500bbbbb
+Content-Type: text/html
+
+<p>part two</p>
+--B1500bbbbb--
+--A1022aaaaa--

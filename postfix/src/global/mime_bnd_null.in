@@ -1,0 +1,12 @@
+content-type : multipart/mumble; boundary = "" mumble
+
+prolog
+
+--
+content-type: text/plain; mumble
+
+blah
+
+----
+
+epilog
