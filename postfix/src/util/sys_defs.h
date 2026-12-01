@@ -807,6 +807,8 @@ extern int initgroups(const char *, int);
 #define HAS_PROCNET_IFINET6
 #define _PATH_PROCNET_IFINET6 "/proc/net/if_inet6"
 #endif
+/* Really Filesystem Hierarchy Standard (FHS) version 3.0 (circa 2011). */
+#define NATIVE_PLIFT_SOCK_PATH	"/run/postfix/postlift.socket"
 #endif
 #include <linux/version.h>
 #if !defined(KERNEL_VERSION)
@@ -1311,6 +1313,14 @@ extern int h_errno;
 
 #ifndef DEF_CACHE_DB_TYPE
 #define DEF_CACHE_DB_TYPE	NATIVE_CACHE_DB_TYPE
+#endif
+
+#ifndef NATIVE_PLIFT_SOCK_PATH
+#define NATIVE_PLIFT_SOCK_PATH	"/var/run/postlift.socket"
+#endif
+
+#ifndef DEF_PLIFT_SOCK_PATH
+#define DEF_PLIFT_SOCK_PATH 	NATIVE_PLIFT_SOCK_PATH
 #endif
 
 #define CAST_ANY_PTR_TO_INT(cptr)	((int) (long) (cptr))

@@ -21038,13 +21038,15 @@ disable the limit. </p>
 
 <p> This feature is available in Postfix 3.12 and later. </p>
 
-%PARAM postlift_socket_path /var/run/postfix/postlift.socket
+%PARAM postlift_socket_path see 'postconf -d postlift_socket_path' output
 
 <p> A UNIX-domain stream service endpoint for postdrop(1), postlog(1)
 or postqueue(1) client programs that run without set-gid postdrop
-privileges. Instead, they contact the postlift service to run their
-code, with postdrop user and group privileges, inside a controlled
-environment. </p>
+privileges. Instead, they contact the postlift service through the
+socket specified with postlift_socket_path, requesting to run their
+code with postdrop user and group privileges inside a controlled
+environment. A typical socket location with systemd environments
+is /run/postfix/postlift.socket. </p>
 
 <p> This functionality was initially developed for Linux systems
 that enforce a "NoNewPrivileges" policy. </p>

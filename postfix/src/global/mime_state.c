@@ -64,6 +64,7 @@
 /*	The result value is the bit-wise OR of zero or more of the following:
 /* .IP MIME_ERR_TRUNC_HEADER
 /*	A message header was longer than var_header_limit bytes.
+/*	A MIME boundary line was longer than var_header_limit bytes.
 /* .IP MIME_ERR_NESTING
 /*	The MIME structure was nested more than var_mime_maxdepth levels.
 /* .IP MIME_ERR_8BIT_IN_HEADER
@@ -98,6 +99,8 @@
 /* .IP body_out
 /*	The output routine for body lines. It receives unmodified input
 /*	records, or the result of 8-bit -> 7-bit conversion.
+/*	It is the responsibility of the output routine to break up long
+/*	text into multiple output records.
 /* .IP body_end
 /*	A null pointer, or a pointer to a routine that is called after
 /*	the last input record is processed.
@@ -1133,13 +1136,17 @@ int     mime_state_update(MIME_STATE *state, int rec_type,
 		state->in_boundary = 1;
 	    }
 	    if (state->in_boundary) {
-		if (LEN(state->output_buffer) < var_header_limit) {
-		    vstring_strcat(state->output_buffer, text);
-		} else {
-		    if (state->static_flags & MIME_OPT_REPORT_TRUNC_HEADER)
-			REPORT_ERROR_BUF(state, MIME_ERR_TRUNC_HEADER,
-					 state->output_buffer);
-		}
+		ssize_t todo = var_header_limit - LEN(state->output_buffer);
+
+		/* name length in "--name" >= name length in "boundary=name" */
+		if (todo > len)
+		    todo = len;
+		if (todo > 0)
+		    vstring_strncat(state->output_buffer, text, todo);
+		if (todo < len
+		    && (state->static_flags & MIME_OPT_REPORT_TRUNC_HEADER))
+		    REPORT_ERROR_BUF(state, MIME_ERR_TRUNC_HEADER,
+				     state->output_buffer);
 		if (rec_type != REC_TYPE_NORM)
 		    SAVE_PREV_REC_TYPE_AND_RETURN_ERR_FLAGS(state, rec_type);
 		text = STR(state->output_buffer);
@@ -1163,13 +1170,7 @@ int     mime_state_update(MIME_STATE *state, int rec_type,
 			break;
 		    }
 		}
-
-		/* Don't downgrade (would clobber state->output_buffer). */
-		while (len > var_line_limit) {
-		    BODY_OUT(state, REC_TYPE_CONT, text, var_line_limit);
-		    text += var_line_limit;
-		    len -= var_line_limit;
-		}
+		/* Callback shall chop text into var_line_limit chunks. */
 		BODY_OUT(state, REC_TYPE_NORM, text, len);
 		VSTRING_RESET(state->output_buffer);
 		state->in_boundary = 0;

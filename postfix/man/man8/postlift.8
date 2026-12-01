@@ -18,9 +18,10 @@ method for systems that disable set\-gid support.
 On these systems, postlift(8) replaces set\-gid privilege
 elevation with a client\-server mechanism. An unprivileged Postfix
 client command (postdrop(1), postlog(1) or postqueue(1)) connects
-to the postlift(8) service, requesting that postlift(8) runs
-the exact same command (postdrop(1) etc.) in a child process with
-"postdrop" user and group privileges.
+to the postlift(8) service through the socket specified with
+postlift_socket_path, requesting that postlift(8) runs the exact
+same command (postdrop(1) etc.) in a child process with "postdrop"
+user and group privileges.
 
 These elevated privileges allow the child process to add a
 message to the protected Postfix maildrop queue, or to interact
@@ -78,6 +79,10 @@ The text below provides only a parameter summary. See
 .IP "\fBconfig_directory (see 'postconf -d' output)\fR"
 The default location of the Postfix main.cf and master.cf
 configuration files.
+.IP "\fBpostlift_socket_path (see 'postconf -d postlift_socket_path' output)\fR"
+A UNIX\-domain stream service endpoint for \fBpostdrop\fR(1), \fBpostlog\fR(1)
+or \fBpostqueue\fR(1) client programs that run without set\-gid postdrop
+privileges.
 .SH "RESOURCE CONTROLS"
 .na
 .nf

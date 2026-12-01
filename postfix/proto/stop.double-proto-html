@@ -397,3 +397,4 @@ be in compressed form text text Do not enclose any of these
  postfix user etc passwd 1001 1001 Different UID and GID than the postdrop user 
  postlift xx xx xx service Examine each failed instance with a command like 
  systemctl status postlift xx xx xx service
+ DEF_PLIFT_SOCK_PATH postlift_socket_path run postfix postfix socket

@@ -125,8 +125,8 @@ limits vary wildly between UNIX-like systems. </p>
 reaches Zone 3. </p>
 
 <li> <p> Zone 2 enforcement resists tampering by unprivileged
-users, because Zone 2 processes run with distinct UIDs and GIDs
-from Zone 1. </p>
+users, because Zone 2 processes run with distinct GIDs from Zone
+1. </p>
 
 </ul>
 
@@ -174,7 +174,9 @@ bgcolor="#f0f0ff"> -&gt; </td> <td align="center" bgcolor="#f0f0ff">
 
 <p> When set-gid privileges are disabled, a <a href="postdrop.1.html">postdrop(1)</a>, <a href="postlog.1.html">postlog(1)</a>,
 or <a href="postqueue.1.html">postqueue(1)</a> client process with Zone 1 privileges will connect
-to the Zone 2 <a href="postlift.8.html">postlift(8)</a> service, requesting that <a href="postlift.8.html">postlift(8)</a> runs
+to the Zone 2 <a href="postlift.8.html">postlift(8)</a> service through a socket such as
+/run/postfix/postlift.socket (specified with <a href="postconf.5.html#postlift_socket_path">postlift_socket_path</a>),
+requesting that <a href="postlift.8.html">postlift(8)</a> runs
 the same command (<a href="postdrop.1.html">postdrop(1)</a> etc.) in a process with Zone 2
 privileges. This allows the elevated process to add a message to
 the protected <a href="QSHAPE_README.html#maildrop_queue">maildrop queue</a>, or to interact with a Zone 3 core
@@ -284,7 +286,8 @@ Documentation=man:<a href="postlift.8.html">postlift(8)</a>
 [Socket]
 Accept=yes
 RemoveOnStop=yes
-ListenStream=/var/run/postfix/postlift.socket
+# ListenStream must match Postfix "<a href="postconf.5.html#postlift_socket_path">postlift_socket_path</a>".
+ListenStream=/run/postfix/postlift.socket
 # MaxConnectionsPerSource limits the number of concurrent requests with
 # the same UID, for all Postfix instances. This limit must be less than
 # MaxConnections (default 64).
@@ -338,7 +341,7 @@ SyslogFacility=mail
      Active: active (listening) since Mon 2026-09-28 15:50:21 EDT; 1 week 5 days ago
  Invocation: 157533134c214bccaf5fa1fc6031e29c
        Docs: man:<a href="postlift.8.html">postlift(8)</a>
-     Listen: /var/run/postfix/postlift.socket (Stream)
+     Listen: /run/postfix/postlift.socket (Stream)
    Accepted: 158; Connected: 0;
 
 Sep 28 15:50:21 mail.example.org systemd[1]: Listening on postlift.socket - Postfix postlift Socket.
@@ -401,8 +404,9 @@ socket: </p>
 
 <ul>
 
-<li> <p> (Alternative 2a) In a non-Postfix location like
-/var/run/postfix/postlift.socket. This requires additional <a href="master.5.html">master(5)</a>
+<li> <p> (Alternative 2a) In a non-Postfix location such as
+/var/run/postfix/postlift.socket (configured with Postfix
+<a href="postconf.5.html#postlift_socket_path">postlift_socket_path</a>). This requires additional <a href="master.5.html">master(5)</a>
 syntax to support a service with an absolute pathname. </p>
 
 <li> <p> (Alternative 2b) Under the default $<a href="postconf.5.html#queue_directory">queue_directory</a>.

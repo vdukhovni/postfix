@@ -20,9 +20,9 @@ POSTLIFT(8)                                                        POSTLIFT(8)
        On these systems, <a href="postlift.8.html">postlift(8)</a> replaces set-gid privilege elevation with
        a  client-server  mechanism.  An  unprivileged  Postfix  client command
        (<a href="postdrop.1.html">postdrop(1)</a>, <a href="postlog.1.html">postlog(1)</a> or <a href="postqueue.1.html">postqueue(1)</a>) connects to  the  <a href="postlift.8.html">postlift(8)</a>
-       service, requesting that <a href="postlift.8.html">postlift(8)</a> runs the exact same command (<a href="postdrop.1.html">post-</a>
-       <a href="postdrop.1.html">drop(1)</a> etc.) in a child process with "postdrop" user and group  privi-
-       leges.
+       service   through   the  socket  specified  with  <a href="postconf.5.html#postlift_socket_path">postlift_socket_path</a>,
+       requesting that <a href="postlift.8.html">postlift(8)</a> runs the exact  same  command  (<a href="postdrop.1.html">postdrop(1)</a>
+       etc.) in a child process with "postdrop" user and group privileges.
 
        These  elevated  privileges allow the child process to add a message to
        the protected Postfix <a href="QSHAPE_README.html#maildrop_queue">maildrop queue</a>, or to  interact  with  a  Postfix
@@ -68,6 +68,11 @@ POSTLIFT(8)                                                        POSTLIFT(8)
        <b><a href="postconf.5.html#config_directory">config_directory</a> (see 'postconf -d' output)</b>
               The  default  location of the Postfix <a href="postconf.5.html">main.cf</a> and <a href="master.5.html">master.cf</a> con-
               figuration files.
+
+       <b><a href="postconf.5.html#postlift_socket_path">postlift_socket_path</a> (see 'postconf -d <a href="postconf.5.html#postlift_socket_path">postlift_socket_path</a>' output)</b>
+              A UNIX-domain stream service  endpoint  for  <a href="postdrop.1.html"><b>postdrop</b>(1)</a>,  <b>post-</b>
+              <b>log</b>(1)  or <a href="postqueue.1.html"><b>postqueue</b>(1)</a> client programs that run without set-gid
+              postdrop privileges.
 
 <b><a name="resource_controls">RESOURCE CONTROLS</a></b>
        <b><a href="postconf.5.html#fork_attempts">fork_attempts</a> (5)</b>

@@ -70,7 +70,7 @@ need to be preserved on systems that don't support set-gid privileges:
   * Zone 2 enforces low-level input validation before a request reaches Zone 3.
 
   * Zone 2 enforcement resists tampering by unprivileged users, because Zone 2
-    processes run with distinct UIDs and GIDs from Zone 1.
+    processes run with distinct GIDs from Zone 1.
 
 AAlltteerrnnaattiivvee pprriivviilleeggee eelleevvaattiioonn wwiitthh ppoossttlliifftt((88))
 
@@ -93,11 +93,12 @@ environments using systemd.
 
 When set-gid privileges are disabled, a postdrop(1), postlog(1), or postqueue
 (1) client process with Zone 1 privileges will connect to the Zone 2 postlift
-(8) service, requesting that postlift(8) runs the same command (postdrop(1)
-etc.) in a process with Zone 2 privileges. This allows the elevated process to
-add a message to the protected maildrop queue, or to interact with a Zone 3
-core daemon process. postlift(8) propagates the exit status from the elevated
-process back to the Zone 1 client process.
+(8) service through a socket such as /run/postfix/postlift.socket (specified
+with postlift_socket_path), requesting that postlift(8) runs the same command
+(postdrop(1) etc.) in a process with Zone 2 privileges. This allows the
+elevated process to add a message to the protected maildrop queue, or to
+interact with a Zone 3 core daemon process. postlift(8) propagates the exit
+status from the elevated process back to the Zone 1 client process.
 
 The super-user ("root") is excluded from postlift(8) privilege elevation.
 Because root already has sufficient privileges, its Zone 1 postdrop(1), postlog
@@ -181,7 +182,8 @@ To run postlift(8) under systemd, follow the steeps below:
     [Socket]
     Accept=yes
     RemoveOnStop=yes
-    ListenStream=/var/run/postfix/postlift.socket
+    # ListenStream must match Postfix "postlift_socket_path".
+    ListenStream=/run/postfix/postlift.socket
     # MaxConnectionsPerSource limits the number of concurrent requests with
     # the same UID, for all Postfix instances. This limit must be less than
     # MaxConnections (default 64).
@@ -229,7 +231,7 @@ To run postlift(8) under systemd, follow the steeps below:
     days ago
      Invocation: 157533134c214bccaf5fa1fc6031e29c
            Docs: man:postlift(8)
-         Listen: /var/run/postfix/postlift.socket (Stream)
+         Listen: /run/postfix/postlift.socket (Stream)
        Accepted: 158; Connected: 0;
 
     Sep 28 15:50:21 mail.example.org systemd[1]: Listening on postlift.socket -
@@ -275,8 +277,9 @@ additional Postfix features:
       o (Alternative 2) One shared spawn(8)-with-postlift(8) service, owned by
         the default Postfix instance, with a UNIX-domain socket:
 
-          # (Alternative 2a) In a non-Postfix location like /var/run/postfix/
-            postlift.socket. This requires additional master(5) syntax to
+          # (Alternative 2a) In a non-Postfix location such as /var/run/
+            postfix/postlift.socket (configured with Postfix
+            postlift_socket_path). This requires additional master(5) syntax to
             support a service with an absolute pathname.
 
           # (Alternative 2b) Under the default $queue_directory. Finding that

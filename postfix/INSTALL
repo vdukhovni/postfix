@@ -427,43 +427,45 @@ Parameters whose defaults can be specified in this way are listed below. See
 the postconf(5) manpage for a description (command: "nroff -man man/man5/
 postconf.5 | less").
 
-     __________________________________________
-    |parameter name	  |typical default     |
-    |_____________________|____________________|
-    |command_directory	  |/usr/sbin	       |
-    |_____________________|____________________|
-    |config_directory	  |/etc/postfix        |
-    |_____________________|____________________|
-    |default_database_type|lmdb, cdb, or hash  |
-    |_____________________|____________________|
-    |default_cache_db_type|lmdb or btree       |
-    |_____________________|____________________|
-    |daemon_directory	  |/usr/libexec/postfix|
-    |_____________________|____________________|
-    |data_directory	  |/var/lib/postfix    |
-    |_____________________|____________________|
-    |html_directory	  |no		       |
-    |_____________________|____________________|
-    |mail_spool_directory |/var/mail	       |
-    |_____________________|____________________|
-    |mailq_path 	  |/usr/bin/mailq      |
-    |_____________________|____________________|
-    |manpage_directory	  |/usr/local/man      |
-    |_____________________|____________________|
-    |meta_directory	  |/etc/postfix        |
-    |_____________________|____________________|
-    |newaliases_path	  |/usr/bin/newaliases |
-    |_____________________|____________________|
-    |openssl_path	  |openssl	       |
-    |_____________________|____________________|
-    |queue_directory	  |/var/spool/postfix  |
-    |_____________________|____________________|
-    |readme_directory	  |no		       |
-    |_____________________|____________________|
-    |sendmail_path	  |/usr/sbin/sendmail  |
-    |_____________________|____________________|
-    |shlib_directory	  |/usr/lib/postfix    |
-    |_____________________|____________________|
+     __________________________________________________
+    |parameter name	  |typical default	       |
+    |_____________________|____________________________|
+    |command_directory	  |/usr/sbin		       |
+    |_____________________|____________________________|
+    |config_directory	  |/etc/postfix 	       |
+    |_____________________|____________________________|
+    |default_database_type|lmdb, cdb, or hash	       |
+    |_____________________|____________________________|
+    |default_cache_db_type|lmdb or btree	       |
+    |_____________________|____________________________|
+    |daemon_directory	  |/usr/libexec/postfix        |
+    |_____________________|____________________________|
+    |data_directory	  |/var/lib/postfix	       |
+    |_____________________|____________________________|
+    |html_directory	  |no			       |
+    |_____________________|____________________________|
+    |mail_spool_directory |/var/mail		       |
+    |_____________________|____________________________|
+    |mailq_path 	  |/usr/bin/mailq	       |
+    |_____________________|____________________________|
+    |manpage_directory	  |/usr/local/man	       |
+    |_____________________|____________________________|
+    |meta_directory	  |/etc/postfix 	       |
+    |_____________________|____________________________|
+    |newaliases_path	  |/usr/bin/newaliases	       |
+    |_____________________|____________________________|
+    |openssl_path	  |openssl		       |
+    |_____________________|____________________________|
+    |postlift_socket_path |/run/postfix/postlift.socket|
+    |_____________________|____________________________|
+    |queue_directory	  |/var/spool/postfix	       |
+    |_____________________|____________________________|
+    |readme_directory	  |no			       |
+    |_____________________|____________________________|
+    |sendmail_path	  |/usr/sbin/sendmail	       |
+    |_____________________|____________________________|
+    |shlib_directory	  |/usr/lib/postfix	       |
+    |_____________________|____________________________|
 
 4.6.2 - All Postfix versions
 
@@ -481,37 +483,39 @@ Parameters whose defaults can be specified in this way are listed below. See
 the postconf(5) manpage for a description (command: "nroff -man man/man5/
 postconf.5 | less").
 
-     ____________________________________________________________
-    |Macro name       |default value for    |typical default	 |
-    |_________________|_____________________|____________________|
-    |DEF_COMMAND_DIR  |command_directory    |/usr/sbin		 |
-    |_________________|_____________________|____________________|
-    |DEF_CONFIG_DIR   |config_directory     |/etc/postfix	 |
-    |_________________|_____________________|____________________|
-    |DEF_DB_TYPE      |default_database_type|lmdb, cdb, or hash  |
-    |_________________|_____________________|____________________|
-    |DEF_CACHE_DB_TYPE|default_cache_db_type|lmdb or btree	 |
-    |_________________|_____________________|____________________|
-    |DEF_DAEMON_DIR   |daemon_directory     |/usr/libexec/postfix|
-    |_________________|_____________________|____________________|
-    |DEF_DATA_DIR     |data_directory	    |/var/lib/postfix	 |
-    |_________________|_____________________|____________________|
-    |DEF_MAILQ_PATH   |mailq_path	    |/usr/bin/mailq	 |
-    |_________________|_____________________|____________________|
-    |DEF_HTML_DIR     |html_directory	    |no 		 |
-    |_________________|_____________________|____________________|
-    |DEF_MANPAGE_DIR  |manpage_directory    |/usr/local/man	 |
-    |_________________|_____________________|____________________|
-    |DEF_NEWALIAS_PATH|newaliases_path	    |/usr/bin/newaliases |
-    |_________________|_____________________|____________________|
-    |DEF_QUEUE_DIR    |queue_directory	    |/var/spool/postfix  |
-    |_________________|_____________________|____________________|
-    |DEF_README_DIR   |readme_directory     |no 		 |
-    |_________________|_____________________|____________________|
-    |DEF_SENDMAIL_PATH|sendmail_path	    |/usr/sbin/sendmail  |
-    |_________________|_____________________|____________________|
-    |DEF_SHLIB_DIR    |shlib_directory	    |/usr/lib/postfix	 |
-    |_________________|_____________________|____________________|
+     _____________________________________________________________________
+    |Macro name 	|default value for    |typical default		  |
+    |___________________|_____________________|___________________________|
+    |DEF_COMMAND_DIR	|command_directory    |/usr/sbin		  |
+    |___________________|_____________________|___________________________|
+    |DEF_CONFIG_DIR	|config_directory     |/etc/postfix		  |
+    |___________________|_____________________|___________________________|
+    |DEF_DB_TYPE	|default_database_type|lmdb, cdb, or hash	  |
+    |___________________|_____________________|___________________________|
+    |DEF_CACHE_DB_TYPE	|default_cache_db_type|lmdb or btree		  |
+    |___________________|_____________________|___________________________|
+    |DEF_DAEMON_DIR	|daemon_directory     |/usr/libexec/postfix	  |
+    |___________________|_____________________|___________________________|
+    |DEF_DATA_DIR	|data_directory       |/var/lib/postfix 	  |
+    |___________________|_____________________|___________________________|
+    |DEF_MAILQ_PATH	|mailq_path	      |/usr/bin/mailq		  |
+    |___________________|_____________________|___________________________|
+    |DEF_HTML_DIR	|html_directory       |no			  |
+    |___________________|_____________________|___________________________|
+    |DEF_MANPAGE_DIR	|manpage_directory    |/usr/local/man		  |
+    |___________________|_____________________|___________________________|
+    |DEF_NEWALIAS_PATH	|newaliases_path      |/usr/bin/newaliases	  |
+    |___________________|_____________________|___________________________|
+    |DEF_PLIFT_SOCK_PATH|postlift_socket_path |/run/postfix/postfix.socket|
+    |___________________|_____________________|___________________________|
+    |DEF_QUEUE_DIR	|queue_directory      |/var/spool/postfix	  |
+    |___________________|_____________________|___________________________|
+    |DEF_README_DIR	|readme_directory     |no			  |
+    |___________________|_____________________|___________________________|
+    |DEF_SENDMAIL_PATH	|sendmail_path	      |/usr/sbin/sendmail	  |
+    |___________________|_____________________|___________________________|
+    |DEF_SHLIB_DIR	|shlib_directory      |/usr/lib/postfix 	  |
+    |___________________|_____________________|___________________________|
 
 Note: the data_directory parameter (for caches and pseudo-random numbers) was
 introduced with Postfix version 2.5; shlib_directory (for shared-library

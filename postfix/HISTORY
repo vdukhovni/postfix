@@ -32406,7 +32406,7 @@ Apologies for any names omitted.
 	Code health: replaced some fragile macros ``{ ... }'' with
 	the more robust form ``do { ... } while (0)''. File: local.h.
 
-20161118
+20261118
 
 	Followup: improved the 20261117 Postfix local(8) fix with
 	a better error message and comments. File: local/include.c.
@@ -32422,7 +32422,7 @@ Apologies for any names omitted.
 
 20261128
 
-	"Improvements" when handling MIME --boundary" lines that
+	"Improvements" when handling MIME "--boundary" lines that
 	violate RFC 2046, RFC 5322, or both. The purpose is to apply
 	header_checks and Milter checks to MIME headers that follow
 	a non-conforming boundary line. None of this is expected
@@ -32453,6 +32453,20 @@ Apologies for any names omitted.
 	Not fixed: Huge MIME boundary strings can still appear in
 	Postfix sendmail command-line submissions, in SMTP from
 	rogue clients, qmail, gmail or other implementations.
+
+20261130
+
+	Fine tuning: Truncate long "--boundary" lines to exactly
+	header_size_limit, to ensure that after truncation, the name
+	length in "--name" will not be shorter than the corresponding
+	name length in "boundary=name". File: mime_state.c and
+	tests.
+
+20261130
+
+	Made the postlift_socket_path default setting system-dependent,
+	like sendmail_path, and update NO_NEW_PRIVILEGES_README, INSTALL,
+	postlift(8), and makedefs.
 
 TODO
 
