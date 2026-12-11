@@ -744,13 +744,15 @@ char   *smtp_key_prefix(VSTRING *, const char *, SMTP_ITERATOR *, int);
 #define SMTP_KEY_FLAG_TLS_LEVEL		(1<<7)	/* requested TLS level */
 #define SMTP_KEY_FLAG_REQ_SMTPUTF8	(1<<8)	/* SMTPUTF8 is required */
 #define SMTP_KEY_FLAG_REQTLS_LEVEL	(1<<9)	/* REQUIRETLS enforcement */
+#define SMTP_KEY_FLAG_REQTLS_NO		(1<<10)	/* TLS-Required: no */
 
 #define SMTP_KEY_MASK_ALL \
 	(SMTP_KEY_FLAG_SERVICE | SMTP_KEY_FLAG_SENDER | \
 	SMTP_KEY_FLAG_REQ_NEXTHOP | \
 	SMTP_KEY_FLAG_CUR_NEXTHOP | SMTP_KEY_FLAG_HOSTNAME | \
 	SMTP_KEY_FLAG_ADDR | SMTP_KEY_FLAG_PORT | SMTP_KEY_FLAG_TLS_LEVEL | \
-	SMTP_KEY_FLAG_REQ_SMTPUTF8 | SMTP_KEY_FLAG_REQTLS_LEVEL)
+	SMTP_KEY_FLAG_REQ_SMTPUTF8 | SMTP_KEY_FLAG_REQTLS_LEVEL | \
+	SMTP_KEY_FLAG_REQTLS_NO)
 
  /*
   * Conditional lookup-key flags for cached connections that may be
@@ -786,14 +788,22 @@ char   *smtp_key_prefix(VSTRING *, const char *, SMTP_ITERATOR *, int);
   * (REQ_NEXTHOP) prevents false sharing of TLS identities (the destination
   * key links only to appropriate endpoint lookup keys). The SERVICE
   * attribute is a proxy for all request-independent configuration details.
+  * Finally, the key accounts for request-dependent features (SMTPUTF8,
+  * REQUIRETLS, and "TLS-Required: no").
   * 
   * Be sure to include all features that are preserved in
   * SMTP_FEATURE_ENDPOINT_MASK, otherwise a reused connection may be stored
   * under the wrong key.
+  * 
+  * Here, we do not include the TLS security level because that is determined
+  * dynamically from the features that are already included in the key: 1)
+  * Postfix configuration including policy lookup mechanisms, 2) all behavior
+  * that depends on the sender address, 3) the nexthop destination, and 4)
+  * all sender-requested features (SMTPUTF8; TLS is/is not required).
   */
 #define SMTP_KEY_MASK_SCACHE_DEST_LABEL \
 	(SMTP_KEY_FLAG_SERVICE | COND_SASL_SMTP_KEY_FLAG_SENDER \
-	| SMTP_KEY_FLAG_REQ_NEXTHOP | SMTP_KEY_FLAG_TLS_LEVEL \
+	| SMTP_KEY_FLAG_REQ_NEXTHOP | SMTP_KEY_FLAG_REQTLS_NO \
 	| SMTP_KEY_FLAG_REQ_SMTPUTF8 | SMTP_KEY_FLAG_REQTLS_LEVEL)
 
  /*
@@ -814,7 +824,8 @@ char   *smtp_key_prefix(VSTRING *, const char *, SMTP_ITERATOR *, int);
 	| COND_SASL_SMTP_KEY_FLAG_HOSTNAME \
 	| COND_TLS_SMTP_KEY_FLAG_CUR_NEXTHOP | SMTP_KEY_FLAG_ADDR \
 	| SMTP_KEY_FLAG_PORT | SMTP_KEY_FLAG_TLS_LEVEL \
-	| SMTP_KEY_FLAG_REQ_SMTPUTF8 | SMTP_KEY_FLAG_REQTLS_LEVEL)
+	| SMTP_KEY_FLAG_REQ_SMTPUTF8 | SMTP_KEY_FLAG_REQTLS_LEVEL \
+	| SMTP_KEY_FLAG_REQTLS_NO)
 
  /*
   * Silly little macros.

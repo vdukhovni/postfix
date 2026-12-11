@@ -136,6 +136,12 @@
 #define SESS_ATTR_REUSE_COUNT	"reuse_count"
 #define SESS_ATTR_ENDP_FEATURES	"endpoint_features"
 #define SESS_ATTR_EXPIRE_TIME	"expire_time"
+/* 202612 Anton Klingspor: non-TLS builds passivate fewer endp_prop fields */
+#ifdef USE_TLS
+#define SESS_ATTR_ENDP_PROP_COUNT 4
+#else
+#define SESS_ATTR_ENDP_PROP_COUNT 3
+#endif
 
 /* smtp_session_alloc - allocate and initialize SMTP_SESSION structure */
 
@@ -368,7 +374,7 @@ SMTP_SESSION *smtp_session_activate(int fd, SMTP_ITERATOR *iter,
 					 &endp_features),
 			   RECV_ATTR_LONG(SESS_ATTR_EXPIRE_TIME,
 					  &expire_time),
-			   ATTR_TYPE_END) != 4
+			   ATTR_TYPE_END) != SESS_ATTR_ENDP_PROP_COUNT
 #ifdef USE_TLS
 	|| ((tls->level > TLS_LEV_MAY
 	     || (tls->level == TLS_LEV_MAY && vstream_peek(mp) > 0))

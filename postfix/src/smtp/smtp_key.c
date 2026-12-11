@@ -71,6 +71,8 @@
 /*	Whether SMTPUTF8 support is required.
 /* .IP SMTP_KEY_FLAG_REQTLS_LEVEL
 /*	The REQUIRETLS enforcement level.
+/* .IP SMTP_KEY_FLAG_REQTLS_NO
+/*	"TLS-Required: no" is in effect.
 /* .RE
 /* DIAGNOSTICS
 /*	Panic: undefined flag or zero flags. Fatal: out of memory.
@@ -224,6 +226,16 @@ char   *smtp_key_prefix(VSTRING *buffer, const char *delim_na,
     if (flags & SMTP_KEY_FLAG_REQTLS_LEVEL)
 #ifdef USE_TLS
 	smtp_key_append_uint(buffer, state->reqtls_level, delim_na);
+#else
+	smtp_key_append_na(buffer, delim_na);
+#endif
+
+    /*
+     * "TLS-Required: no" is in effect (only if REQUIRETLS is not).
+     */
+    if (flags & SMTP_KEY_FLAG_REQTLS_NO)
+#ifdef USE_TLS
+	smtp_key_append_uint(buffer, STATE_TLS_NOT_REQUIRED(state), delim_na);
 #else
 	smtp_key_append_na(buffer, delim_na);
 #endif

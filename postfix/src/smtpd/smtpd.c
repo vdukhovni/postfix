@@ -2589,6 +2589,40 @@ static int extract_addr(SMTPD_STATE *state, SMTPD_TOKEN *arg,
 	}
 
     /*
+     * 202612 coredump.ws + Claude Opus 5.5: Reject ASCII control characters
+     * in the address. RFC 5321 does not allow them in a Mailbox, not even in
+     * a quoted-pair, and postdrop(1) already refuses line breaks and nulls
+     * in envelope records. The RFC 822 tokenizer maps CR, LF and TAB inside
+     * a quoted string to space, but ESC, BEL, VT, FF and the other control
+     * characters were stored as is. local(8) copies the envelope sender
+     * verbatim into the From_ line and the Return-Path: header of a mailbox,
+     * and pipe(8) passes it to commands, so a remote client could put
+     * terminal escape sequences or VT/FF "line breaks" into every mailbox
+     * header.
+     * 
+     * Like the postdrop filter, this is a stop-gap measure pending a more
+     * general solution. In stable releases this check is gated with
+     * strict_rfc821_envelopes until we have a better idea of the impact.
+     */
+    if (err == 0
+#ifndef SNAPSHOT
+	&& strict_rfc821			/* Stable release */
+#endif
+	) {
+	const unsigned char *cp;
+
+	for (cp = (const unsigned char *) STR(state->addr_buf); *cp; cp++) {
+	    if (ISCNTRL(*cp)) {
+		msg_warn("Illegal control character \\x%02x from %s in %s: %s",
+			 *cp, state->namaddr, state->where,
+			 printable(STR(arg->vstrval), '?'));
+		err = 1;
+		break;
+	    }
+	}
+    }
+
+    /*
      * Cleanup.
      */
     tok822_free_tree(tree);

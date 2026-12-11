@@ -180,7 +180,8 @@ int     deliver_include(LOCAL_STATE state, USER_ATTR usr_attr, char *path)
 	struct stat parent_st;
 	int     stat_res;
 
-	stat_res = stat(parent_path, &parent_st);	/* not lstat */
+	stat_res = stat_as(parent_path, &parent_st,	/* not lstat */
+			   usr_attr.uid, usr_attr.gid);
 	if (stat_res == 0 && (parent_st.st_mode & (S_IWGRP | S_IWOTH)))
 	    /* Warn not reject, to avoid breaking existing deployments. */
 	    msg_warn(":include: file %s has group or world writable "

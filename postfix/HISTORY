@@ -32468,6 +32468,39 @@ Apologies for any names omitted.
 	like sendmail_path, and update NO_NEW_PRIVILEGES_README, INSTALL,
 	postlift(8), and makedefs.
 
+20261201
+
+	Reject control characters in MAIL FROM and RCPT TO addresses
+	with logging: "warning: Illegal control character \xhh ...".
+	With stable releases this requires "strict_rfc821_envelopes
+	= yes".  Contributed by coredump.ws, assisted by Claude
+	Opus 5.5. File: smtpd.c.
+
+20261207
+
+	Bugfix (defect introduced: date 20261117). Postfix logged
+	a new warning "cannot find :include: file parent" when an
+	:include: file's grandparent (or any predecessor) directory
+	had no other-read or other-execute permission. Reported by
+	Anton Klingspor. File: local/include.c.
+
+20261209
+
+	Bugfix (defect introduced: Postfix 3.10, date: 20250117):
+	the Postfix SMTP client mistakenly used TLS security level
+	"none" in some connection cache queries. It could then reuse
+	a plaintext session (created with "TLS-Required: no" and
+	saved with TLS security level "none") where normally TLS
+	is required and REQUIRETLS is not enforced (REQUIRETLS would
+	override "TLS-Required: no"). Reported by Anton Klingspor.
+	Fix by Wietse. Files: smtp.h, smtp_key.c, smtp_connect.c.
+
+20261210
+
+	Bugfix (defect introduced: Postfix 3.4, date: 20181118):
+	SMTP client connection reuse always failed with non-TLS
+	builds. Anton Klingspor. File: smtp_session.c.
+
 TODO
 
 	Reorganize PTEST_LIB, PMOCK_LIB, TESTLIB, TESTLIBS, etc.

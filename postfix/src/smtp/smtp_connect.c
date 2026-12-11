@@ -833,6 +833,14 @@ static int smtp_reuse_session(SMTP_STATE *state, DNS_RR **addr_list,
      * over the time range of interest, and the policy is still enforced on
      * an individual connection to an MX host, before that connection is
      * stored under a nexthop- or host-based storage key.
+     * 
+     * 202612 Anton Klingspor + AI: the smtp_reuse_nexthop() call below queried
+     * the connection cache with a key that mistakenly included TLS security
+     * level "none"). It could then reuse a plaintext connection (created
+     * with "TLS-Required: no" and saved with TLS security level "none").
+     * This was fixed by changing the SMTP_KEY_MASK_SCACHE_DEST_LABEL
+     * connection cache query: remove the TLS level, and add the
+     * request-dependent "TLS-Required: no".
      */
 #ifdef USE_TLS
     smtp_tls_policy_dummy(state->tls);
