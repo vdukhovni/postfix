@@ -180,6 +180,7 @@ int     deliver_include(LOCAL_STATE state, USER_ATTR usr_attr, char *path)
 	struct stat parent_st;
 	int     stat_res;
 
+	/* 202612 Klingspor: use stat_as for both full path and parent path. */
 	stat_res = stat_as(parent_path, &parent_st,	/* not lstat */
 			   usr_attr.uid, usr_attr.gid);
 	if (stat_res == 0 && (parent_st.st_mode & (S_IWGRP | S_IWOTH)))

@@ -25,6 +25,7 @@ external:"a.b."@localhost.localdomain -external-> external:bar@example (null ext
 inline:{"a@b"=extern-1@example,a@b=intern-1@example,a.b.=intern-2@example}
 internal:a@b@localhost.localdomain -external-first-> external:extern-1@example (null extension)
 internal:a.b.@localhost.localdomain -external-first-> external:intern-2@example (null extension)
+internal:a.b.@localhost.localdomain -internal-first-> external:intern-2@example (null extension)
 ==== at_domain test
 inline:{plain1@1.example=plain2@2.example,@3.example=plain4@4.example,plain5@3.example=plain6@6.example}
 external:plain1+ext@1.example -external-> external:plain2@2.example (+ext)
@@ -61,3 +62,6 @@ external:foo@sub.sub.example -external-> external:example-result (null extension
 external:foo@example -external-> external:example-result (null extension)
 external:foo@sub.example -external-> external:dot-example-result (null extension)
 external:foo@sub.sub.example -external-> external:dot-example-result (null extension)
+==== find_localpart_at strategy with domain-less query
+inline:{foo=foo-result,bar=bar-result}
+external:foo -external-> external:(not found) (null extension)

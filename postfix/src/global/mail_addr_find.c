@@ -356,6 +356,8 @@ const char *mail_addr_find_opt(MAPS *path, const char *address, char **extp,
 	int_addr = address;
     }
     if (query_form == MA_FORM_EXTERNAL_FIRST
+	/* 202609 Qualys+Mythos: latent MA_FORM_INTERNAL_FIRST crash. */
+	|| query_form == MA_FORM_INTERNAL_FIRST
 	|| query_form == MA_FORM_EXTERNAL)
 	ext_addr_buf = vstring_alloc(100);
 
@@ -446,7 +448,8 @@ const char *mail_addr_find_opt(MAPS *path, const char *address, char **extp,
     /*
      * Try localpart@ even if the domain is not local.
      */
-    if ((strategy & MA_FIND_LOCALPART_AT) != 0
+    /* 202607 Qualys+Mythos: latent ratsign==0 crash. */
+    if ((strategy & MA_FIND_LOCALPART_AT) != 0 && ratsign != 0
 	&& result == 0 && path->error == 0)
 	result = find_local(path, ratsign, 1, int_full_key,
 			    int_bare_key, query_form, extp, &saved_ext,

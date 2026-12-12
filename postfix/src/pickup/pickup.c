@@ -348,6 +348,9 @@ static int pickup_copy(VSTREAM *qfile, VSTREAM *cleanup,
 	msg_warn("%s: message %s has been queued for %d days",
 		 info->id, info->path,
 		 (int) ((now - info->st.st_mtime) / DAY_SECONDS));
+	/* 202607 Qualys+Mythos: clamp out-of range time to avoid crash. */
+	if (info->st.st_mtime < 0)
+	    info->st.st_mtime = info->st.st_ctime;
     }
 
     /*

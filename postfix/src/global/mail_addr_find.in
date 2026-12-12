@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Format: input form:output form:query:expected result:expected extension
+# Format: in-form:query-form:out-form:strategy:query:want-result:want-extension
 # The last fields are optional.
 
 echo ==== no search string extension
@@ -33,6 +33,7 @@ echo ==== legacy support
 maps inline:{"a@b"=extern-1@example,a@b=intern-1@example,a.b.=intern-2@example}
 test internal:external-first:external:default:a@b@localhost.localdomain:extern-1@example
 test internal:external-first:external:default:a.b.@localhost.localdomain:intern-2@example
+test internal:internal-first:external:default:a.b.@localhost.localdomain:intern-2@example
 
 echo ==== at_domain test
 maps inline:{plain1@1.example=plain2@2.example,@3.example=plain4@4.example,plain5@3.example=plain6@6.example}
@@ -75,3 +76,7 @@ test external:external:external:domain|pdms:foo@sub.sub.example:example-result
 test external:external:external:domain|pddms:foo@example:example-result
 test external:external:external:domain|pddms:foo@sub.example:dot-example-result
 test external:external:external:domain|pddms:foo@sub.sub.example:dot-example-result
+
+echo ==== find_localpart_at strategy with domain-less query
+maps inline:{foo=foo-result,bar=bar-result}
+test external:external:external:localpart_at:foo

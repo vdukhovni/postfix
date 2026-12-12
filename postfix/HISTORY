@@ -32476,6 +32476,29 @@ Apologies for any names omitted.
 	= yes".  Contributed by coredump.ws, assisted by Claude
 	Opus 5.5. File: smtpd.c.
 
+20261203
+
+	Code health: in the pickup(8) daemon, clamp the maildrop
+	queue file mtime to a non-negative value, to avoid a crash
+	after a time conversion error while formatting a warning
+	message. Problem reported by Qualys, assisted by Claude
+	Mythos Preview. File: pickup.c.
+
+	Code health: latent bugs in Postfix mail_addr_find_opt():
+	missing allocation in an unused code path, and missing
+	ratsign!=0 guard. Both are currently not reachable. Problem
+	reported by Qualys, assisted by Claude Mythos Preview. File:
+	mail_addr_find.c.
+
+	Code health: Postfix mypwnam*() and mypwuid*() will retry
+	a request after an ERANGE error up to a sane limit. Problem
+	reported by Qualys, assisted by Claude Mythos Preview. File:
+	mypwd.c.
+
+	Code health: in Postfix mymalloc() and myrealloc(), additional
+	checks for expressions that could overtflow a signed integer
+	value. File: mymalloc.c.
+
 20261207
 
 	Bugfix (defect introduced: date 20261117). Postfix logged
@@ -32500,6 +32523,11 @@ Apologies for any names omitted.
 	Bugfix (defect introduced: Postfix 3.4, date: 20181118):
 	SMTP client connection reuse always failed with non-TLS
 	builds. Anton Klingspor. File: smtp_session.c.
+
+20261212
+
+	Testing: un-broke the top-level "make tests" target. File:
+	Makefile.in.
 
 TODO
 

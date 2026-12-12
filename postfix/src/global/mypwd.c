@@ -48,7 +48,9 @@
 /*	return zero, plus a null struct mypasswd pointer, when the
 /*	requested information was not found.
 /*
-/*	Fatal error: out of memory.
+/*	Fatal error: out of memory; the underlying mypwnam_r() and
+/*	mypwuid_r() system library functions requested an unreasonable
+/*	amount of buffer space.
 /* LICENSE
 /* .ad
 /* .fi
@@ -120,7 +122,11 @@ static struct mypasswd *last_pwd;
   * only for short-term storage.
   */
 #ifdef HAVE_POSIX_GETPW_R
+static char *pwstore;
+static ssize_t pwstore_len;
+
 #define GETPW_R_BUFSIZ		1024
+#define GETPW_R_BUFSIZ_MAX	(100 * GETPW_R_BUFSIZ)
 #endif
 #define MYPWD_ERROR_DELAY	(30)
 
@@ -200,11 +206,20 @@ int     mypwuid_err(uid_t uid, struct mypasswd ** result)
     if ((mypwd = (struct mypasswd *)
 	 binhash_find(mypwcache_uid, (void *) &uid, sizeof(uid))) == 0) {
 #ifdef HAVE_POSIX_GETPW_R
-	char    pwstore[GETPW_R_BUFSIZ];
 	struct passwd pwbuf;
 	int     err;
 
-	err = getpwuid_r(uid, &pwbuf, pwstore, sizeof(pwstore), &pwd);
+	if (pwstore == 0)
+	    pwstore = mymalloc(pwstore_len = GETPW_R_BUFSIZ);
+	/* 200607 Qualys+Mythos: resize buffer after ERANGE result. */
+	for (;;) {
+	    err = getpwuid_r(uid, &pwbuf, pwstore, pwstore_len, &pwd);
+	    if (err != ERANGE)
+		break;
+	    if (pwstore_len > GETPW_R_BUFSIZ_MAX)
+		msg_fatal("%s: getpwuid_r() buffer size error", __func__);
+	    pwstore = myrealloc(pwstore, pwstore_len *= 2);
+	}
 	if (err != 0)
 	    return (err);
 	if (pwd == 0) {
@@ -263,11 +278,20 @@ int     mypwnam_err(const char *name, struct mypasswd ** result)
      */
     if ((mypwd = (struct mypasswd *) htable_find(mypwcache_name, name)) == 0) {
 #ifdef HAVE_POSIX_GETPW_R
-	char    pwstore[GETPW_R_BUFSIZ];
 	struct passwd pwbuf;
 	int     err;
 
-	err = getpwnam_r(name, &pwbuf, pwstore, sizeof(pwstore), &pwd);
+	if (pwstore == 0)
+	    pwstore = mymalloc(pwstore_len = GETPW_R_BUFSIZ);
+	/* 200607 Qualys+Mythos: resize buffer after ERANGE result. */
+	for (;;) {
+	    err = getpwnam_r(name, &pwbuf, pwstore, pwstore_len, &pwd);
+	    if (err != ERANGE)
+		break;
+	    if (pwstore_len > GETPW_R_BUFSIZ_MAX)
+		msg_fatal("%s: getpwnam_r() buffer size error", __func__);
+	    pwstore = myrealloc(pwstore, pwstore_len *= 2);
+	}
 	if (err != 0)
 	    return (err);
 	if (pwd == 0) {

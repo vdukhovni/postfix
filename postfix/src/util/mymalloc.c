@@ -177,6 +177,9 @@ void   *mymalloc(ssize_t len)
     if (len < 1)
 	msg_panic("mymalloc: requested length %ld", (long) len);
 #ifdef MYMALLOC_FUZZ
+    if (len > SSIZE_T_MAX - MYMALLOC_FUZZ)
+	msg_fatal("mymalloc: too large request: %ld bytes: %m",
+		  (long) len);
     len += MYMALLOC_FUZZ;
 #endif
     if ((real_ptr = (MBLOCK *) malloc(SPACE_FOR(len))) == 0)
@@ -211,6 +214,9 @@ void   *myrealloc(void *ptr, ssize_t len)
     if (len < 0)
 	msg_panic("myrealloc: requested length %ld", (long) len);
 #ifdef MYMALLOC_FUZZ
+    if (len > SSIZE_T_MAX - MYMALLOC_FUZZ)
+        msg_fatal("myrealloc: too large request: %ld bytes: %m",
+                  (long) len);
     len += MYMALLOC_FUZZ;
 #endif
     CHECK_IN_PTR(ptr, real_ptr, old_len, "myrealloc");
